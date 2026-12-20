@@ -17,3 +17,9 @@ header:not(.dawn){background:linear-gradient(#102431ef,transparent)}
 header.dawn{background:linear-gradient(#f3f5f4dd,transparent)}
 footer{padding-bottom:52px}
 #world.loading:after{content:"Loading aerial imagery…";position:absolute;right:1rem;bottom:48px;padding:6px 10px;font:12px system-ui;color:white;background:#0b1b2bc9;border-radius:6px}
+#imagery-credits{position:fixed;z-index:20;bottom:max(9px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);padding:3px 11px;border-radius:10px;background:rgba(8,21,30,.86);color:white;font:11px/1.4 system-ui;text-align:center}
+#imagery-credits .cesium-credit-logoContainer,#imagery-credits .cesium-credit-textContainer{display:inline-block;vertical-align:middle}
+#imagery-credits a{color:white}
+#world.loading:after{bottom:74px}
+#place{bottom:64px!important}
+@media(max-width:570px){#place{display:none}footer{padding-bottom:96px}.down{bottom:100px!important}}
