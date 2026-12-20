@@ -1,9 +1,11 @@
+import {river} from './river.js';
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=()=>innerWidth<=760;
 const clamp=n=>Math.max(0,Math.min(1,n));
 const ids=['start','brooklyn','markets','work','campus','about','hobbies','contact'],stops=ids.map(id=>$('#'+id)),shelf=$('.shelf'),header=$('header');
 const trip=$('.trip'),scene=$('.scene'),world=$('#world');
 const mediaRoot=new URL('.',import.meta.url);
 const asset=path=>new URL('../'+path,mediaRoot).href;
+const water=river(world,reduced);
 let coords=[],frame=0,at=0,lastFrame=0;
 const smooth=t=>t*t*(3-2*t);
 function measure(){
@@ -28,11 +30,14 @@ reduced.addEventListener('change',update);
 addEventListener('pageshow',measure);
 let target=0,primary=null,loading=false;
 function paint(layer){
- if(!layer||layer.busy||layer.v.readyState<1)return;
+ if(!layer||layer.v.readyState<1)return;
+ // Coalesce normal requests. If decoding falls behind, skip the stale destination.
+ if(layer.busy&&performance.now()-layer.requested<64)return;
  const index=Math.round(target*layer.steps);
  if(layer.index===index)return;
  layer.index=index;
  layer.busy=true;
+ layer.requested=performance.now();
  layer.v.currentTime=(index+.1)/layer.fps;
 }
 function seek(){
@@ -53,13 +58,14 @@ async function load(name,steps){
    v.onerror=()=>{v.remove();URL.revokeObjectURL(url);fail(Error('Decode failed'))};
    v.onseeked=()=>{
       layer.busy=false;
-      if(layer.index!==Math.round(target*layer.steps)){paint(layer);return}
+      if(layer!==primary && primary && Math.abs(layer.index-target*layer.steps)>2){paint(layer);return}
       if(layer!==primary){
        const old=primary;
        primary=layer;v.style.visibility='visible';
        if(old){old.v.onseeked=null;old.v.remove();URL.revokeObjectURL(old.url)}
        ok();
       }
+      water(layer.index*96/layer.steps,v.videoWidth===768);
       paint(layer);
    };
    v.src=url;
@@ -69,9 +75,9 @@ async function start(){
  if(loading||reduced.matches)return;
  loading=true;
  const small=mobile()||innerWidth/innerHeight<.85;
- try{await load('v7-quick',32)}catch{}
+ try{await load('v8-quick',32)}catch{}
  if(primary&&navigator.connection?.saveData)return;
- try{await load(small?'v7-mobile':'v7-desktop',96)}
+ try{await load(small?'v8-mobile':'v8-desktop',96)}
  catch{if(!primary){loading=false;world.style.opacity='0'}}
 }
 start();reduced.addEventListener('change',start);

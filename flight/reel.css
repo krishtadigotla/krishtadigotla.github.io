@@ -37,3 +37,11 @@ footer{padding-bottom:52px}
  #markets .reading figure,#about figure{top:10svh;right:0;width:27%}
  #markets .print,#about .print{width:min(100%,12svh)}
 }
+/* Keep the lower corners of the two prints clear of the lettering. */
+.stop .double figure{width:49%}
+.stop .double figure+figure{margin-left:3%}
+.stop .double figure:first-child .print{transform:rotate(-4deg)}
+.stop .double figure+figure .print{transform:rotate(4deg)}
+.stop .double figure .print:hover{transform:scale(1.06)}
+.stop .double .print{container-type:inline-size}
+.stop .double .print .hand{font-size:min(9.8cqw,25px)}
