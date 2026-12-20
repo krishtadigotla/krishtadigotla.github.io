@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=()=>innerWidth<=760;
 const clamp=n=>Math.max(0,Math.min(1,n));
-const ids=['start','brooklyn','markets','work','campus','about'],stops=ids.map(id=>$('#'+id)),shelf=$('.shelf'),sky=$('#sky');
+const ids=['start','brooklyn','markets','work','campus','about'],stops=ids.map(id=>$('#'+id)),shelf=$('.shelf'),header=$('header');
 const video=$('#flight'), trip=$('.trip'), scene=$('.scene');
 let coords=[],distance=1,frame=0,target=0;
 function measure(){
@@ -14,13 +14,15 @@ function update(){
 function renderFlight(){
  frame=0;
  const y=Math.max(0,scrollY-coords[0]);
- if(video.error || !Number.isFinite(video.duration) || video.readyState<2){
-   if(video.error) sky.style.opacity=1;
-   return;
- }
- const reveal=clamp(y/(scene.offsetHeight*.48));
- sky.style.opacity=reduced.matches ? Number(reveal<1) : 1-reveal;
- target=reduced.matches ? 0 : clamp(y/distance)*(video.duration-1/30);
+ header.classList.toggle('dawn', y<scene.offsetHeight*.26);
+ if(video.error || !Number.isFinite(video.duration) || video.readyState<2)return;
+ // Place the three camera turns between chapters, even as text wraps on narrow screens.
+ const stopsY=[0,coords[1]*.69,(coords[1]+coords[2])/2,(coords[3]+coords[4])/2,distance];
+ const frames=[0,184,336,506,Math.round(video.duration*30)-1];
+ let i=0;
+ while(i<3 && y>stopsY[i+1])i++;
+ const fraction=clamp((y-stopsY[i])/(stopsY[i+1]-stopsY[i]));
+ target=reduced.matches?0:(frames[i]+fraction*(frames[i+1]-frames[i]))/30;
  // Let the decoder finish one seek, then go straight to the newest scroll position.
  if(!video.seeking && Math.abs(video.currentTime-target)>.015) video.currentTime=target;
 }
@@ -29,14 +31,6 @@ reduced.addEventListener('change',update);
 addEventListener('pageshow',measure);
 const dialog=$('#photo');
 all('.print').forEach(btn=>btn.onclick=()=>{const img=btn.firstElementChild;dialog.lastElementChild.src=img.src;dialog.lastElementChild.alt=img.alt;dialog.showModal()});dialog.onclick=()=>dialog.close();
-document.addEventListener('click',e=>{
- const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey)return;
- const id=a.hash.slice(1),el=document.getElementById(id);if(!el)return;
- e.preventDefault();const idx=ids.indexOf(id);
- const top=idx>=0?coords[idx]:id==='top'?0:el.getBoundingClientRect().top+scrollY-68;
- if(a.hash!==location.hash)history.pushState(null,'',a.hash);
- scrollTo({top,behavior:reduced.matches?'instant':'smooth'})
-});
 measure();addEventListener('scroll',update,{passive:true});addEventListener('resize',measure);addEventListener('load',measure);
 new ResizeObserver(measure).observe(trip);
 
