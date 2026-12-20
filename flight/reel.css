@@ -13,12 +13,12 @@ header:not(.dawn){background:linear-gradient(#102431ef,transparent)}
 #contact.stop{margin-bottom:0}
 .park.stop .print{width:min(85%,40svh,345px)}
 @media(max-width:760px){.park.stop .print{width:min(100%,15svh)}.park.stop figure{width:38%}.park.stop article{width:100%}.records{padding:0 16px}}
-.scene{background:#9ebdd4 url(../assets/sunrise.jpg) center/cover}
+.scene{background:#9ebdd4 url(../assets/flight-start.jpg) center/cover}
 header.dawn{background:linear-gradient(#f3f5f4dd,transparent)}
 footer{padding-bottom:52px}
 
-#world{position:absolute;inset:0;opacity:0;pointer-events:none}
-#world video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#world{position:absolute;inset:0;pointer-events:none}
+#world video,#world .flight-frames{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media(max-width:760px){#place{display:none}}
 
 

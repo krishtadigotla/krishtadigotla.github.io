@@ -7,7 +7,7 @@ const mediaRoot=new URL('.',import.meta.url);
 const asset=path=>new URL('../'+path,mediaRoot).href;
 const water=river(world,reduced);
 let coords=[],frame=0,at=0,lastFrame=0;
-const smooth=t=>t*t*(3-2*t);
+
 function measure(){
  coords=stops.map(e=>e.getBoundingClientRect().top+scrollY);update()
 }
@@ -28,57 +28,67 @@ function tick(now){
 }
 reduced.addEventListener('change',update);
 addEventListener('pageshow',measure);
-let target=0,primary=null,loading=false;
-function paint(layer){
- if(!layer||layer.v.readyState<1)return;
- // Coalesce normal requests. If decoding falls behind, skip the stale destination.
- if(layer.busy&&performance.now()-layer.requested<64)return;
- const index=Math.round(target*layer.steps);
- if(layer.index===index)return;
- layer.index=index;
- layer.busy=true;
- layer.requested=performance.now();
- layer.v.currentTime=(index+.1)/layer.fps;
+let disposePreview;
+let loading=false,paint=null,display=null;
+const index=()=>reduced.matches?0:Math.round(at*96);
+function seek(){paint?.(index())}
+function show(element,i,portrait){
+ if(element!==display){
+  world.prepend(element);
+  display?.remove();
+  display=element
+  if(disposePreview){disposePreview();disposePreview=null}
+ }
+ world.dataset.frame=i;
+ water(i,portrait)
 }
-function seek(){
- target=reduced.matches?0:at;
- world.style.opacity=String(smooth(clamp(target/.11)));
- paint(primary);
-}
-async function load(name,steps){
- const response=await fetch(new URL(name+'.mp4',mediaRoot));
- if(!response.ok)throw Error('Video unavailable');
- const url=URL.createObjectURL(await response.blob());
- const v=document.createElement('video');
+function nativePlayer(buffer,step){
+ const v=document.createElement('video'),url=URL.createObjectURL(new Blob([buffer],{type:'video/mp4'}));
  v.muted=true;v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;
- const layer={v,steps,fps:30,index:-1,busy:false,url};
- v.style.visibility='hidden';world.append(v);
- await new Promise((ok,fail)=>{
-   v.onloadedmetadata=()=>{paint(layer)};
-   v.onerror=()=>{v.remove();URL.revokeObjectURL(url);fail(Error('Decode failed'))};
-   v.onseeked=()=>{
-      layer.busy=false;
-      if(layer!==primary && primary && Math.abs(layer.index-target*layer.steps)>2){paint(layer);return}
-      if(layer!==primary){
-       const old=primary;
-       primary=layer;v.style.visibility='visible';
-       if(old){old.v.onseeked=null;old.v.remove();URL.revokeObjectURL(old.url)}
-       ok();
-      }
-      water(layer.index*96/layer.steps,v.videoWidth===768);
-      paint(layer);
-   };
-   v.src=url;
- });
+ let requested=-1,last=0;
+ function render(i){
+  const dest=Math.round(i/step);
+  if(!v.readyState||dest===requested||(v.seeking&&performance.now()-last<64))return;
+  requested=dest;last=performance.now();v.currentTime=(dest+.1)/30
+ }
+ v.onloadedmetadata=()=>{if(paint===render)seek()};
+ v.onseeked=()=>{
+  if(paint!==render)return;
+  if(step===1||requested!==0||display===v)show(v,requested*step,v.videoWidth===768);
+  seek()
+ };
+ function release(){
+  v.onseeked=v.onloadedmetadata=v.onerror=null;
+  v.removeAttribute('src');v.load();URL.revokeObjectURL(url)
+ }
+ v.onerror=release;
+ v.src=url;paint=render;seek();
+ return release
+}
+async function movie(name){
+ const response=await fetch(new URL('v8-'+name+'.mp4',mediaRoot));
+ if(!response.ok)throw Error('Movie unavailable');
+ return response.arrayBuffer()
 }
 async function start(){
  if(loading||reduced.matches)return;
  loading=true;
- const small=mobile()||innerWidth/innerHeight<.85;
- try{await load('v8-quick',32)}catch{}
- if(primary&&navigator.connection?.saveData)return;
- try{await load(small?'v8-mobile':'v8-desktop',96)}
- catch{if(!primary){loading=false;world.style.opacity='0'}}
+ const portrait=mobile()||innerWidth/innerHeight<.85;
+ let release;
+ try{release=nativePlayer(await movie('quick'),3)}catch{}
+ if(release&&navigator.connection?.saveData)return;
+ try{
+  const buffer=await movie(portrait?'mobile':'desktop');
+  disposePreview=release;
+  const fallback=()=>nativePlayer(buffer,1);
+  try{
+   if(!window.VideoDecoder)throw Error('Use native video');
+   const {framePlayer}=await import('./frames.js');
+   paint=await framePlayer(buffer,portrait,show,fallback);
+   seek()
+  }catch{fallback()}
+
+ }catch{loading=false}
 }
 start();reduced.addEventListener('change',start);
 const dialog=$('#photo');
