@@ -16,3 +16,4 @@ header:not(.dawn){background:linear-gradient(#102431ef,transparent)}
 .scene{background:#9ebdd4 url(../assets/sunrise.jpg) center/cover}
 header.dawn{background:linear-gradient(#f3f5f4dd,transparent)}
 footer{padding-bottom:52px}
+#world.loading:after{content:"Loading aerial imagery…";position:absolute;right:1rem;bottom:48px;padding:6px 10px;font:12px system-ui;color:white;background:#0b1b2bc9;border-radius:6px}
