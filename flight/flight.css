@@ -8,3 +8,8 @@
 .hero>div:before{background:radial-gradient(ellipse,#faf9f2f2 25%,#faf9f2cd 48%,transparent 73%)}
 header:not(.dawn){background:linear-gradient(#102431ef,transparent)}
 @media(max-width:760px){#place{bottom:2%;font-size:11px}.hero>div:before{background:radial-gradient(ellipse,#faf9f2fa 25%,#faf9f2e0 55%,transparent 75%)}}
+.records{background:#091224ee;padding:0 clamp(18px,4vw,56px);border-radius:14px;margin-bottom:65svh}
+#about.stop{margin-bottom:25svh}
+#contact.stop{margin-bottom:0}
+.park.stop .print{width:min(85%,40svh,345px)}
+@media(max-width:760px){.park.stop .print{width:min(100%,15svh)}.park.stop figure{width:38%}.park.stop article{width:100%}.records{padding:0 16px}}

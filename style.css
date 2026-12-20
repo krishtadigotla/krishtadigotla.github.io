@@ -79,3 +79,21 @@ header.dawn a:hover,.hero .links a:hover{color:#974021}
  .hero .links{justify-content:center;margin:15px 0}
  header:not(.dawn){background:#0a1d2de8}
 }
+
+.park img{height:auto}
+.park:not(.stop){display:grid;grid-template-columns:1fr 40%;align-items:center;gap:6%;width:min(90%,1160px);margin:auto;padding:85px 0;border-top:1px solid #ffffff29}
+.park:not(.stop) h2{margin-top:15px}
+.park:not(.stop) figure{text-align:center}
+.park:not(.stop) .print{width:min(78%,305px)}
+#hobbies .print{transform:rotate(-4deg)}
+#hobbies .print:hover{transform:rotate(0) scale(1.04)}
+.mentions article{max-width:740px}
+.mentions{padding-bottom:60px}
+.park .links{margin-top:23px}
+@media(max-width:760px){
+ .park:not(.stop){display:flex;flex-direction:column;gap:32px;padding:56px 0}
+ .park:not(.stop) .print{width:min(70vw,260px)}
+ nav>div{gap:clamp(6px,2.1vw,12px)}
+ nav a{font-size:clamp(10px,2.95vw,13px)}
+ .brand{font-size:19px}
+}
