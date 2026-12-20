@@ -1,8 +1,9 @@
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=()=>innerWidth<=760;
 const clamp=n=>Math.max(0,Math.min(1,n));
 const ids=['start','brooklyn','markets','work','campus','about','hobbies','contact'],stops=ids.map(id=>$('#'+id)),shelf=$('.shelf'),header=$('header');
-const trip=$('.trip'),scene=$('.scene'),world=$('#world'),place=$('#place');
-const labels=['','Brooklyn Bridge Park','Wall St & William St','Flatiron Building','Grand Central Terminal','Rockefeller Center','Central Park','Bryant Park'];
+const trip=$('.trip'),scene=$('.scene'),world=$('#world');
+const mediaRoot=new URL('.',import.meta.url);
+const asset=path=>new URL('../'+path,mediaRoot).href;
 let coords=[],frame=0,at=0,lastFrame=0;
 const smooth=t=>t*t*(3-2*t);
 function measure(){
@@ -21,8 +22,6 @@ function tick(now){
  at+=gap*(-Math.expm1(-dt/tau));
  if(Math.abs(goal-at)<.001||reduced.matches)at=goal;else update();
  header.classList.toggle('dawn',goal<.21);
- const label=Math.abs(at-Math.round(at))<.135?labels[Math.round(at)]:'';
- if(place.textContent!==label)place.textContent=label;
  seek();
 }
 reduced.addEventListener('change',update);
@@ -34,7 +33,7 @@ function paint(layer){
  if(layer.index===index)return;
  layer.index=index;
  layer.busy=true;
- layer.v.currentTime=(index+.1)/30;
+ layer.v.currentTime=(index+.1)/layer.fps;
 }
 function seek(){
  target=reduced.matches?0:at;
@@ -42,18 +41,19 @@ function seek(){
  paint(primary);
 }
 async function load(name,steps){
- const response=await fetch(name+'.mp4');
+ const response=await fetch(new URL(name+'.mp4',mediaRoot));
  if(!response.ok)throw Error('Video unavailable');
  const url=URL.createObjectURL(await response.blob());
  const v=document.createElement('video');
  v.muted=true;v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;
- const layer={v,steps,index:-1,busy:false,url};
+ const layer={v,steps,fps:30,index:-1,busy:false,url};
  v.style.visibility='hidden';world.append(v);
  await new Promise((ok,fail)=>{
-   v.onloadedmetadata=()=>paint(layer);
+   v.onloadedmetadata=()=>{paint(layer)};
    v.onerror=()=>{v.remove();URL.revokeObjectURL(url);fail(Error('Decode failed'))};
    v.onseeked=()=>{
       layer.busy=false;
+      if(layer.index!==Math.round(target*layer.steps)){paint(layer);return}
       if(layer!==primary){
        const old=primary;
        primary=layer;v.style.visibility='visible';
@@ -68,8 +68,10 @@ async function load(name,steps){
 async function start(){
  if(loading||reduced.matches)return;
  loading=true;
- try{await load('quick',32)}catch{}
- try{await load(innerWidth<760||navigator.connection?.saveData?'mobile':'desktop',96)}
+ const small=mobile()||innerWidth/innerHeight<.85;
+ try{await load('v7-quick',32)}catch{}
+ if(primary&&navigator.connection?.saveData)return;
+ try{await load(small?'v7-mobile':'v7-desktop',96)}
  catch{if(!primary){loading=false;world.style.opacity='0'}}
 }
 start();reduced.addEventListener('change',start);
@@ -98,11 +100,11 @@ function art(i){
  return '<svg aria-hidden="true" viewBox="0 0 185 138">'+body+'</svg>'
 }
 books.forEach(([key,n,name],i)=>{
- const a=document.createElement('a');a.className='pick';a.href='../papers/'+key+'.pdf';a.innerHTML='0'+(i+1)+' &nbsp; '+name+'<span>↗</span>';a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();openBook(i)}};$('#list').append(a)
+ const a=document.createElement('a');a.className='pick';a.href=asset('papers/'+key+'.pdf');a.innerHTML='0'+(i+1)+' &nbsp; '+name+'<span>↗</span>';a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();openBook(i)}};$('#list').append(a)
 });
 function select(i){
  active=i;elapsed=0;meter.style.width='0%';const [key,n,name,kind,title,copy]=books[i];
- $('#cover img').src='../papers/'+key+'.jpg';$('#cover').setAttribute('aria-label','Read '+name);
+ $('#cover img').src=asset('papers/'+key+'.jpg');$('#cover').setAttribute('aria-label','Read '+name);
  $('#plot').innerHTML=art(i);
  $('#summary').innerHTML='<small>'+kind+'</small><h2>'+title+'</h2><p>'+copy+'</p><button class="read">Read paper ↗</button>';
  $('.read').onclick=()=>openBook(i);
@@ -110,9 +112,9 @@ function select(i){
 }
 function openBook(i){
  select(i);const [key,n,name]=books[i];
- $('#docname').textContent=name;$('#pdf').href='../papers/'+key+'.pdf';
+ $('#docname').textContent=name;$('#pdf').href=asset('papers/'+key+'.pdf');
  pages.classList.remove('wide');$('#zoom').textContent='＋';
- pages.innerHTML=Array.from({length:n},(_,j)=>'<img loading="'+(j<2?'eager':'lazy')+'" width="1240" height="1610" src="../papers/'+key+(j+1)+'.jpg" alt="'+name+', page '+(j+1)+' of '+n+'">').join('');
+ pages.innerHTML=Array.from({length:n},(_,j)=>'<img loading="'+(j<2?'eager':'lazy')+'" width="1240" height="1610" src="'+asset('papers/')+key+(j+1)+'.jpg" alt="'+name+', page '+(j+1)+' of '+n+'">').join('');
  reader.showModal();pages.scrollTop=pages.scrollLeft=0;pages.focus();pages.onscroll=()=>{const children=[...pages.children];let num=children.filter(el=>el.offsetTop<=pages.scrollTop+pages.clientHeight*.45).length;$('#count').textContent='Page '+Math.max(1,num)+' of '+n};pages.onscroll()
 }
 $('#zoom').onclick=()=>{let pos=pages.scrollTop/pages.scrollHeight;$('#zoom').textContent=pages.classList.toggle('wide')?'−':'＋';pages.scrollTop=pages.scrollHeight*pos};

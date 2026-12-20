@@ -20,3 +20,20 @@ footer{padding-bottom:52px}
 #world{position:absolute;inset:0;opacity:0;pointer-events:none}
 #world video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media(max-width:760px){#place{display:none}}
+
+
+@font-face{font-family:Caveat;src:url(../assets/caveat.ttf) format('truetype');font-weight:400 700;font-display:swap}
+.stop .print{position:relative;padding-bottom:clamp(29px,5svh,46px)}
+.print .hand{position:absolute;left:0;bottom:0;width:100%;height:clamp(29px,5svh,46px);display:grid;place-items:center;white-space:nowrap;font:600 clamp(15px,1.72vw,28px)/1 Caveat,cursive;color:#193139;text-shadow:none;letter-spacing:-.025em}
+.reading .print .hand{font-size:clamp(13px,1.15vw,19px)}
+.double .print .hand{font-size:clamp(14px,1.48vw,25px)}
+@media(max-width:760px){
+ .stop .print{padding-bottom:22px}
+ .stop .print .hand{height:22px;font-size:clamp(11px,3.45vw,15px)}
+ #about .print .hand,.double .print .hand{font-size:min(2.85vw,1.54svh)}
+ #markets.stop{padding-top:73svh;margin-bottom:57svh}
+ #about.stop{padding-top:84svh;margin-bottom:0}
+ #markets .specimen{position:relative;left:auto;top:auto;height:13svh}
+ #markets .reading figure,#about figure{top:10svh;right:0;width:27%}
+ #markets .print,#about .print{width:min(100%,12svh)}
+}
