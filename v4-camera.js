@@ -101,7 +101,7 @@ float boxHit(vec3 e,vec3 d,vec3 c,vec3 h,out vec3 normal){
 uniform sampler2D daylight,printMap,macroPhoto,lampPhoto,silhouette;
 const vec3 lampStand=vec3(-2.195,1.664,10.106);
 vec3 plate(vec2 px,float lod){
- return textureLod(macroPhoto,px/vec2(1020,1360),lod).rgb;
+ return textureLod(macroPhoto,px/vec2(1020,1360),max(0.,lod-.41)).rgb;
 }
 vec3 fittings(vec2 px,float lod){
  return textureLod(lampPhoto,px/vec2(800,1580),lod).rgb;
@@ -307,7 +307,7 @@ vec3 accessories(vec3 eye,vec3 ray,vec3 desk,vec3 col){
  if(t<99.){
   vec2 st=vec2(p.x/.414+.5,.5-p.z/.916);
   vec2 px=mix(mix(vec2(714,454),vec2(789,468),st.x),mix(vec2(697,631),vec2(787,660),st.x),st.y);
-  col=textureLod(gear,px/vec2(900,675),.22).rgb*.82;
+  col=textureLod(gear,px/vec2(900,675),0.).rgb*.82;
   if(p.y>-.093)col=vec3(.04,.045,.046)+.16*sig((p.y+.075)*166.);
  }
  // Earbud case with lid seam.
@@ -652,7 +652,7 @@ void main(){
  }
  if(baseT>0.&&sd(kb-.5,vec2(.5,.545),.038)<0.){
   vec2 device=mix(mix(vec2(301,371),vec2(548,373),kb.x),mix(vec2(279,565),vec2(570,569),kb.x),kb.y);
-  col=textureLod(gear,device/vec2(900,675),max(0.,log2(555./res.x*length(E-b)))).rgb*vec3(.839,.87,.92)+vec3(.012,.02,.024);
+  col=textureLod(gear,device/vec2(900,675),max(0.,log2(311./res.x*length(E-b)))).rgb*vec3(.839,.87,.92)+vec3(.012,.02,.024);
   col+=warm*(.015+.072*sun(b)+.063*sig((b.x+1.63)*2.))*(1.-kb.x);
   if(kb.y>1.)col=vec3(.13,.125,.117)*(1.-smoothstep(1.,1.045,kb.y));
  }
@@ -1009,16 +1009,19 @@ canvas.onpointerup=canvas.onpointercancel=()=>{drag=null}
 canvas.ondblclick=()=>{dx=dy=0}
 
 async function init(){
- const url='room/scene.bin'
+ const url='room/scene16.bin'
  let data
  if(url.startsWith('data:')){
   const src=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(src.length)
   for(let i=0;i<src.length;i++)bytes[i]=src.charCodeAt(i)
   data=bytes.buffer
  }else data=await (await fetch(url)).arrayBuffer()
- raw=new Float32Array(data);count=raw.length/13;packed=new Float32Array(raw.length);idx=new Uint16Array(count)
+ {// 16-bit columns, each stretched back to its own range.
+  const head=new Float32Array(data,0,26),v=new Uint16Array(data,104);count=v.length/13;raw=new Float32Array(v.length)
+  for(let j=0;j<13;j++)for(let i=0,k=j*count;i<count;i++)raw[i*13+j]=v[k+i]/65535*head[13+j]+head[j]}
+ packed=new Float32Array(raw.length);idx=new Uint16Array(count)
  gl.useProgram(post.p)
- await Promise.all([loadImage('room/room.jpg','room',15),loadImage('room/detail.jpg','macroPhoto',12),loadImage('room/fittings.jpg','lampPhoto',13),loadImage('room/new.jpg','daylight',10),loadImage('room/left.jpg','west',7),loadImage('room/right.jpg','east',8),loadImage('room/art.jpg','drawing',9),loadImage('room/hutch.jpg','hutch',2),loadImage('room/sky.jpg','sky',6),loadImage('room/gear.jpg','gear',3),loadImage('room/cabinet.jpg','cabinet',4),document.fonts.load('40px Caveat')])
+ await Promise.all([loadImage('room/room.webp','room',15),loadImage('room/detail.webp','macroPhoto',12),loadImage('room/fittings.webp','lampPhoto',13),loadImage('room/new.webp','daylight',10),loadImage('room/left.webp','west',7),loadImage('room/right.webp','east',8),loadImage('room/art.webp','drawing',9),loadImage('room/hutch.webp','hutch',2),loadImage('room/sky.webp','sky',6),loadImage('room/gear.webp','gear',3),loadImage('room/cabinet.webp','cabinet',4),document.fonts.load('40px Caveat')])
  wallpaper=await window.sf
  props();drawPortal();goodnight()
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(gl.getUniformLocation(post.p,'scene'),0)
