@@ -26,10 +26,16 @@ dialog{padding:0;border:0;background:none;max-width:94vw;max-height:94vh}
 dialog::backdrop{background:#040813e0}
 dialog img{display:block;max-width:94vw;max-height:94vh}
 dialog button{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;background:#0a101dcc;color:#fff;font-size:22px}
+/* New York City, written in cloud. The sky deepens behind it and clears as the flight starts. */
+.sky{position:fixed;inset:0 0 auto;height:62svh;z-index:-1;pointer-events:none;opacity:var(--sky,1);visibility:var(--skyv,visible);background:linear-gradient(#3f7fbecc,#6ba3d499 34%,#9cc4e444 62%,transparent)}
+.sky img{position:absolute;left:3.2vw;top:4.5svh;width:min(56vw,150svh);height:auto;translate:calc((1 - var(--sky,1))*-5vw) calc((1 - var(--sky,1))*-9svh);scale:calc(1 + (1 - var(--sky,1))*.22);transform-origin:0 0;animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(1.6vw)}}
 @media(max-width:760px){
+.sky{height:46svh}.sky img{width:104vw;left:-3vw;top:10svh}
 .stop{padding:6svh 6vw}.print{padding:8px 8px 0}
 .print img{height:auto;width:58vw;max-width:none;max-height:58svh}
 .pair{flex-direction:column;justify-content:center;gap:3svh}.pair .print:first-of-type{align-self:flex-start}.pair .print:last-of-type{align-self:flex-end}
 .pair .print img{height:30svh;width:auto;max-width:58vw}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#home:not([hidden])~main .sky img,#home:not([hidden])~.sky img{top:max(10.5svh,66px)}

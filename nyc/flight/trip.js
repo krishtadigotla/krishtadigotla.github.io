@@ -19,6 +19,7 @@ function tick(now){
  const dt=now-lastFrame>400?16:Math.max(1,now-lastFrame);lastFrame=now;
  let i=0;while(i<last-1&&y>=coords[i+1])i++;
  const goal=i+clamp((y-coords[i])/(coords[i+1]-coords[i]));
+ const sky=1-clamp((goal-.03)/.30);document.body.style.setProperty('--sky',sky*sky*(3-2*sky));document.body.style.setProperty('--skyv',sky?'visible':'hidden');
  const gap=goal-at;
  // Time-based damping: no queue of missed stops.
  const tau=44+18*Math.min(1,Math.abs(gap));
