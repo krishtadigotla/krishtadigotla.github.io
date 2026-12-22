@@ -967,7 +967,7 @@ function goodnight(){
  const c=off(1920,1200)
  c.fillStyle='#080c12';c.fillRect(0,0,1920,1200)
  c.textAlign='center';c.fillStyle='#f1ece2';c.font='84px Georgia';c.fillText('You can bet on me,',960,543)
- c.fillStyle='#ffcc93';c.font='italic 92px Georgia';c.fillText('I make sh*t happen.',960,650)
+ c.fillStyle='#ffcc93';c.font='italic 92px Georgia';c.fillText('I make stuff happen.',960,650)
  c.font='25px Menlo,monospace';c.fillStyle='#9da5b9';c.fillText('KRISH TADIGOTLA',960,806)
  upload(c.canvas,'farewell',6);mips()
 }
