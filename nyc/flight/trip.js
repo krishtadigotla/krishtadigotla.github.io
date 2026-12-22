@@ -67,9 +67,7 @@ function nativePlayer(buffer,step){
  return release
 }
 async function movie(name){
- const response=await fetch(new URL('v8-'+name+'.mp4',mediaRoot));
- if(!response.ok)throw Error('Movie unavailable');
- return response.arrayBuffer()
+ return (await steady(new URL('v8-'+name+'.mp4',mediaRoot))).arrayBuffer()
 }
 async function start(){
  if(loading||reduced.matches)return;

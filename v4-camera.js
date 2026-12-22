@@ -788,8 +788,8 @@ gl.clearColor(0,0,0,0);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,
 gl.useProgram(post.p)
 const typeU=gl.getUniformLocation(post.p,'caption'),timeU=gl.getUniformLocation(post.p,'clock'),phaseU=gl.getUniformLocation(post.p,'phase')
 async function loadImage(url,name,unit){
- const im=new Image();im.src=url;await im.decode()
- gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D)
+ const im=new Image(),src=URL.createObjectURL(await steady(url));im.src=src;await im.decode()
+ gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);URL.revokeObjectURL(src)
  const ext=gl.getExtension('EXT_texture_filter_anisotropic')
  if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
  for(let d of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,d,gl.CLAMP_TO_EDGE)
@@ -1015,7 +1015,7 @@ async function init(){
   const src=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(src.length)
   for(let i=0;i<src.length;i++)bytes[i]=src.charCodeAt(i)
   data=bytes.buffer
- }else data=await (await fetch(url)).arrayBuffer()
+ }else data=await (await steady(url)).arrayBuffer()
  {// 16-bit columns, each stretched back to its own range.
   const head=new Float32Array(data,0,26),v=new Uint16Array(data,104);count=v.length/13;raw=new Float32Array(v.length)
   for(let j=0;j<13;j++)for(let i=0,k=j*count;i<count;i++)raw[i*13+j]=v[k+i]/65535*head[13+j]+head[j]}
