@@ -1,7 +1,7 @@
 (()=>{
 'use strict'
 const $=s=>document.querySelector(s),canvas=$('canvas'),gl=canvas.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:false}),hint=$('#hint'),control=$('input')
-function error(e){hint.hidden=false;hint.textContent=e?.message||e;window.roomFailed=true;window.repaint?.()}
+function error(e){console.warn(e?.message||e);if(window.roomReady)return;hint.hidden=true;window.roomFailed=true;window.repaint?.()}
 addEventListener('error',e=>error(e));addEventListener('unhandledrejection',e=>error(e.reason))
 if(!gl)throw Error('WebGL 2 is unavailable. Open the accompanying film.')
 const W=1920,H=1080;let currentW=W,settle=0
