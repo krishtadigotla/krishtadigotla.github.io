@@ -61,7 +61,7 @@ const early=setInterval(()=>{
   steady('nyc/flight/river-mask.webp').catch(()=>{})
  }
 },700)
-all('.trip').forEach(b=>b.onclick=()=>{menu(false);frame.src='nyc/index.html';city.showModal()})
+all('.trip').forEach(b=>b.onclick=()=>{menu(false);frame.src='nyc/index.html?v=9';city.showModal()})
 $('#return').onclick=()=>city.close();city.onclose=()=>frame.removeAttribute('src')
 const nav=$('nav')
 function menu(o){nav.classList.toggle('open',o);$('#menu').setAttribute('aria-expanded',o);$('#menu').textContent=o?'Close':'Menu'}
