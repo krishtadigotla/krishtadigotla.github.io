@@ -16,6 +16,9 @@ small{display:block;font:var(--mono);text-transform:uppercase;letter-spacing:.11
 .action,.links>*{color:var(--gold);border-bottom:1px solid #fbc78f70}
 .links{display:flex;flex-wrap:wrap;gap:.5em 1.7em;font-size:15px}
 /* header */
+#progress{position:fixed;inset:0 0 auto;height:4px;z-index:13;pointer-events:none;background:#ffd23f;transform:scaleX(0);transform-origin:0 0}
+#progress.done{animation:done 1.1s ease-out;box-shadow:0 0 12px #ffd23fb0}
+@keyframes done{25%{box-shadow:0 0 34px 7px #ffd23f}}
 header{position:fixed;inset:0 0 auto;z-index:12;height:70px;padding:0 4vw;display:flex;justify-content:space-between;align-items:center;transition:transform .35s,opacity .35s;background:linear-gradient(#0305119c,transparent);text-shadow:0 2px 12px #000a}
 header.hide:not(:focus-within){transform:translateY(-105%);opacity:0}
 .brand{font:24px/1 Georgia;letter-spacing:-.045em}

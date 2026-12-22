@@ -74,6 +74,7 @@ const wins=all('.win').map(el=>({el,id:el.dataset.for,canvas:el.querySelector('c
 let gate,exit,maxY,mood=[],wanted=null,shown=null,timer=0,lastY=0,dir=0,queued=false,looping=false
 const room=$('#stage'),desk=$('#desktop'),head=$('header'),inside=$('#inside'),line=$('#line path')
 const top=id=>inside.offsetTop+document.getElementById(id).offsetTop
+const bar=$('#progress')
 function measure(){
  const H=innerHeight
  gate=inside.offsetTop-H*.8;exit=$('#end').offsetTop+H*.02;maxY=document.documentElement.scrollHeight-H
@@ -182,6 +183,7 @@ function fade(el,v){el.style.opacity=v}
 function paint(){
  queued=false
  const y=Math.max(0,scrollY),h=innerHeight,a=sat(y/gate),out=sat((y-exit)/(maxY-exit))
+ const far=y>=maxY-2?1:sat(y/maxY);bar.style.transform=`scaleX(${far})`;bar.classList.toggle('done',far===1)
  const roll=y>exit?.905*(1-ease(out/.82)):.905*a,dusk=y>exit-h?1:0
  const within=y>=gate&&y<=exit,desktop=within&&(window.landed||window.roomFailed||!window.roomReady)
  window.view={inRoom:!desktop,pos:roll,scroll:y,dusk,shut:ease((out-.45)/.30),playing:false,reduced:calm.matches}
