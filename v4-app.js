@@ -48,7 +48,6 @@ $('#cover').onclick=read
 all('#list button').forEach((e,i)=>e.onclick=()=>{const w=wins.find(w=>w.id==='papers');if(i===book)return read();scrollTo({top:w.a+(w.b-w.a)*(i+.5)/papers.length,behavior:'smooth'})})
 $('#back').onclick=()=>reader.close();reader.onclick=e=>{if(e.target===reader)reader.close()};reader.onclose=()=>pages.replaceChildren()
 const info=$('#info');$('.dismiss').onclick=()=>info.close();info.onclick=e=>{if(e.target===info)info.close()}
-$('#credits').onclick=()=>{info.lastElementChild.innerHTML='<p>San Francisco photo: The Bridge by Frank Schulenburg, CC BY-SA 3.0, cropped and darkened.</p><div class="links"><a href="https://commons.wikimedia.org/wiki/File:The_Bridge_(August_2013).jpg" target="_blank">Photo ↗</a><a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank">License ↗</a></div>';info.showModal()}
 $('#copy').onclick=async()=>{const m='krish.tadigotla@gmail.com';try{await navigator.clipboard.writeText(m);$('#copy').textContent='Email copied ✓'}catch{$('#copy').textContent=m}}
 $('#line').innerHTML='<path pathLength="1" fill="none" stroke="#ffc48d" stroke-width="2" d="M0 74 '+Array.from({length:240},(_,i)=>'L'+i*4+' '+(70-i*.224+Math.sin(i*.15)*10+Math.sin(i*.6)*5+Math.sin(1.71*i)*4)).join(' ')+'"/>'
 const city=$('#city'),frame=$('iframe')
@@ -190,7 +189,7 @@ function paint(){
  desk.style.visibility=desktop?'visible':'hidden';inside.style.opacity=desktop?1:0
  $('#windows').style.visibility=lamp.style.visibility=desktop?'':'hidden'
  fade($('.opener'),1-ease((a-.02)/.14));fade($('#outro'),ease((out-.73)/.22))
- all('#outro a,#outro button').forEach(l=>l.style.pointerEvents=out>.84?'auto':'none');$('#outro').inert=out<.84
+ all('#outro a').forEach(l=>l.style.pointerEvents=out>.84?'auto':'none');$('#outro').inert=out<.84
  desk.style.setProperty('--tint',tone(y));desk.style.setProperty('--zoom',calm.matches?1:1+.055*Math.sin(Math.PI*sat((y-gate)/(exit-gate))))
  let id=null
  wins.forEach(w=>{w.goal=sat((y-w.a)/(w.b-w.a));if(desktop&&y>=w.a&&y<w.b)id=w.id})

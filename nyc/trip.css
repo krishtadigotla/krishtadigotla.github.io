@@ -1,0 +1,35 @@
+@font-face{font-family:Caveat;src:url(assets/caveat.ttf) format('truetype');font-weight:400 700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#091224;color:#faf6ed;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+button{border:0;font:inherit;cursor:pointer}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.trip{isolation:isolate}
+.scene{height:100svh;position:sticky;top:0;z-index:-1;overflow:hidden;pointer-events:none;margin-bottom:-100svh;background:#9ebdd4 url(assets/flight-start.jpg) center/cover}
+#world,#world canvas,#world video{position:absolute;inset:0;width:100%;height:100%;display:block}
+#world video,#world .flight-frames{object-fit:cover}
+.stop{height:100svh;padding:6svh 7vw;display:flex;align-items:center}
+.stop:not(:nth-last-of-type(1)){margin-bottom:96svh}
+.right{justify-content:flex-end}
+.pair{justify-content:space-between}
+.start{align-items:flex-end;justify-content:center}
+.start p{margin:0;padding:9px 18px;border-radius:30px;background:#0a1420a8;font-size:14px}
+.print{background:#fff9ee;padding:12px 12px 0;transform:rotate(3deg);box-shadow:0 24px 60px #0009;transition:transform .35s}
+.left .print,.pair .print:first-of-type{transform:rotate(-3deg)}
+.print:hover,.print:focus-visible{transform:scale(1.04)}
+.print img{display:block;height:min(64svh,96vh);width:auto;max-width:38vw;object-fit:cover}
+.pair .print img{height:min(56svh,96vh)}
+.print span{display:block;padding:8px 0 10px;text-align:center;font:600 clamp(20px,2vw,32px)/1.1 Caveat,cursive;color:#193139;white-space:nowrap}
+#home:not([hidden]){position:fixed;z-index:5;left:16px;top:16px;padding:8px 15px;border-radius:10px;background:#0a101dcc;color:inherit;text-decoration:none;font-size:14px}
+footer{position:relative;z-index:1;background:#091224;padding:22px 24px 74px;text-align:center;font-size:11.5px;color:#8593ab}
+footer a{color:inherit}
+dialog{padding:0;border:0;background:none;max-width:94vw;max-height:94vh}
+dialog::backdrop{background:#040813e0}
+dialog img{display:block;max-width:94vw;max-height:94vh}
+dialog button{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;background:#0a101dcc;color:#fff;font-size:22px}
+@media(max-width:760px){
+.stop{padding:6svh 6vw}.print{padding:8px 8px 0}
+.print img{height:auto;width:58vw;max-width:none;max-height:58svh}
+.pair{flex-direction:column;justify-content:center;gap:3svh}.pair .print:first-of-type{align-self:flex-start}.pair .print:last-of-type{align-self:flex-end}
+.pair .print img{height:30svh;width:auto;max-width:58vw}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
