@@ -34,6 +34,7 @@ let loading=false,paint=null,display=null;
 const index=()=>reduced.matches?0:Math.round(at*96);
 function seek(){paint?.(index())}
 function show(element,i,portrait){
+ $('#wait').hidden=true;
  if(element!==display){
   world.prepend(element);
   display?.remove();
@@ -55,6 +56,7 @@ function nativePlayer(buffer,step){
  v.onloadedmetadata=()=>{if(paint===render)seek()};
  v.onseeked=()=>{
   if(paint!==render)return;
+  $('#wait').hidden=true;
   if(step===1||requested!==0||display===v)show(v,requested*step,v.videoWidth===768);
   seek()
  };
@@ -67,11 +69,14 @@ function nativePlayer(buffer,step){
  return release
 }
 async function movie(name){
- return (await steady(new URL('v8-'+name+'.mp4',mediaRoot))).arrayBuffer()
+ const url=new URL('v8-'+name+'.mp4',mediaRoot).href;
+ // The main page may already have this file, or be part way through it.
+ let ready;try{ready=parent!==self&&parent.flight?.[url]}catch{}
+ return (await (ready||steady(url))).arrayBuffer()
 }
 async function start(){
  if(loading||reduced.matches)return;
- loading=true;
+ loading=true;$('#wait').hidden=!!display;
  const portrait=mobile()||innerWidth/innerHeight<.85;
  let release;
  try{release=nativePlayer(await movie('quick'),3)}catch{}
@@ -87,7 +92,7 @@ async function start(){
    seek()
   }catch{fallback()}
 
- }catch{loading=false}
+ }catch{loading=false;$('#wait').hidden=true;setTimeout(start,5000)}
 }
 start();reduced.addEventListener('change',start);
 const dialog=$('#photo');

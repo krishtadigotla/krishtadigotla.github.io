@@ -51,6 +51,16 @@ const info=$('#info');$('.dismiss').onclick=()=>info.close();info.onclick=e=>{if
 $('#copy').onclick=async()=>{const m='krish.tadigotla@gmail.com';try{await navigator.clipboard.writeText(m);$('#copy').textContent='Email copied ✓'}catch{$('#copy').textContent=m}}
 $('#line').innerHTML='<path pathLength="1" fill="none" stroke="#ffc48d" stroke-width="2" d="M0 74 '+Array.from({length:240},(_,i)=>'L'+i*4+' '+(70-i*.224+Math.sin(i*.15)*10+Math.sin(i*.6)*5+Math.sin(1.71*i)*4)).join(' ')+'"/>'
 const city=$('#city'),frame=$('iframe')
+// Once the room is in, quietly fetch the light version of the NYC flight so it starts right away.
+const early=setInterval(()=>{
+ if(!window.steady||!(window.roomReady||window.roomFailed))return
+ clearInterval(early)
+ if(!navigator.connection?.saveData){
+  const url=new URL('nyc/flight/v8-quick.mp4',document.baseURI).href
+  window.flight={[url]:steady(url)};flight[url].catch(()=>{delete flight[url]})
+  steady('nyc/flight/river-mask.webp').catch(()=>{})
+ }
+},700)
 all('.trip').forEach(b=>b.onclick=()=>{menu(false);frame.src='nyc/index.html';city.showModal()})
 $('#return').onclick=()=>city.close();city.onclose=()=>frame.removeAttribute('src')
 const nav=$('nav')

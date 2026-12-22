@@ -12,6 +12,9 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);m
 .right{justify-content:flex-end}
 .pair{justify-content:space-between}
 .start{align-items:flex-end;justify-content:center}
+#wait{position:fixed;z-index:3;left:50%;bottom:40px;translate:-50%;margin:0;padding:9px 18px;border-radius:30px;background:#0a1420cc;font-size:14px;pointer-events:none;animation:wait 1.4s ease-in-out infinite alternate}
+#wait:not([hidden])~.start p{visibility:hidden}
+@keyframes wait{to{opacity:.55}}
 .start p{margin:0;padding:9px 18px;border-radius:30px;background:#0a1420a8;font-size:14px}
 .print{background:#fff9ee;padding:12px 12px 0;transform:rotate(3deg);box-shadow:0 24px 60px #0009;transition:transform .35s}
 .left .print,.pair .print:first-of-type{transform:rotate(-3deg)}
