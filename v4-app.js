@@ -81,7 +81,7 @@ dock.innerHTML=apps.map(([id,n,bg,d])=>`<a href="#${id}" aria-label="${n}" style
 const icon=id=>dock.querySelector('[href="#'+({papers:'research',next:'bring'}[id]||id)+'"]')
 /* ---- windows ---- */
 const wins=all('.win').map(el=>({el,id:el.dataset.for,canvas:el.querySelector('canvas'),q:0,goal:0}))
-let gate,exit,maxY,mood=[],wanted=null,shown=null,timer=0,lastY=0,dir=0,queued=false,looping=false
+let gate,exit,maxY,mood=[],hours=[],wanted=null,shown=null,timer=0,lastY=0,dir=0,queued=false,looping=false
 const room=$('#stage'),desk=$('#desktop'),head=$('header'),inside=$('#inside'),line=$('#line path')
 const top=id=>inside.offsetTop+document.getElementById(id).offsetTop
 const bar=$('#progress')
@@ -93,8 +93,15 @@ function measure(){
   const r=w.el,d=icon(w.id),cx=innerWidth/2
   r.style.setProperty('--dx',innerWidth>900?(innerWidth/2-dock.offsetWidth/2+d.offsetLeft+19-cx)+'px':'0px')
   r.style.setProperty('--dy',innerHeight-45-(r.offsetTop+r.offsetHeight/2)+'px')})
- mood=[[gate,0],[top('about'),.10],[top('easi'),.45],[top('bring'),.6],[top('next'),.6],[top('contact'),.45],[exit,.72]]
+ mood=[[gate,0],[top('about'),.10],[top('easi'),.12],[top('supply'),.10],[top('papers')-H*.3,.12],[top('papers')+H*.3,.42],[top('markets')-H*.4,.42],[top('markets'),.24],[top('bring'),.16],[top('next'),.30],[top('contact'),.12],[exit-H*.5,.20],[exit,.72]]
+ // Hour of the day: 0 dawn, 1 midday, 2 golden hour, 3 night.
+ hours=[[top('about')+H*.15,0],[top('easi')+H*.7,1],[top('supply')+H*.6,1],[top('research')+H*2.2,1.9],[top('papers')+H*1.5,2.05],[top('markets')+H*1.6,3],[exit,3]]
  paint()
+}
+function clock(y){
+ if(y<=hours[0][0])return 0
+ for(let i=1;i<hours.length;i++)if(y<hours[i][0]){const [p,u]=hours[i-1],[q,v]=hours[i];return u+(v-u)*(y-p)/(q-p)}
+ return 3
 }
 function tone(y){
  if(y<=mood[0][0])return 0
@@ -202,6 +209,7 @@ function paint(){
  $('#windows').style.visibility=lamp.style.visibility=desktop?'':'hidden'
  fade($('.opener'),1-ease((a-.02)/.14));fade($('#outro'),ease((out-.73)/.22))
  all('#outro a').forEach(l=>l.style.pointerEvents=out>.84?'auto':'none');$('#outro').inert=out<.84
+ skyline.set(clock(y),desktop?ease((y-gate)/(h*.5))*(1-ease((y-exit+h*.5)/(h*.46))):0)
  desk.style.setProperty('--tint',tone(y));desk.style.setProperty('--zoom',calm.matches?1:1+.055*Math.sin(Math.PI*sat((y-gate)/(exit-gate))))
  let id=null
  wins.forEach(w=>{w.goal=sat((y-w.a)/(w.b-w.a));if(desktop&&y>=w.a&&y<w.b)id=w.id})

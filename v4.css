@@ -42,6 +42,7 @@ nav .trip{border:1px solid #fff5;border-radius:32px;padding:7px 16px;background:
 .prompt{font-size:14px;padding:9px 18px;border-radius:30px;background:#080a129c}
 #desktop{pointer-events:none;visibility:hidden;background:#1c2036}
 #desktop>div{background:var(--sf,none) center/145.33% auto no-repeat,linear-gradient(#6b6f9c,#b08fa6 45%,#1c2036);scale:var(--zoom,1)}
+#sky{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 #desktop:after{content:"";position:absolute;inset:0;background:rgba(6,9,22,var(--tint,0))}
 #inside{position:relative;overflow:clip;opacity:0;transition:opacity .22s}
 .span{height:calc(var(--n)*1svh)}

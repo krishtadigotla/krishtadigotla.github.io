@@ -709,8 +709,19 @@ void main(){
  vec3 night=col*vec3(.182,.284,.455)+vec3(.006,.009,.022);
  night+=lampOn*(vec3(1.,.575,.218)*pool*(.11+col*.97)+vec3(1.,.746,.408)*(lightBar*1.21+.215*halo));
  col=mix(col,night,evening);
+ // Light escaping the screen as the lid comes down: a wide wash, then a thin line, then nothing.
+ float gap=1.-closed,leak=evening*smoothstep(.05,.30,closed)*(1.-smoothstep(.955,.998,closed));
+ vec3 icy=vec3(.50,.72,1.);
+ float fz=max(0.,8.87-b.z),fx=max(0.,abs(b.x+.69)-.755);
+ if(baseT>0.&&leak>.001){
+  float reach=.035+.95*gap,wide=.03+.62*gap;
+  float wash=exp(-fz/reach)*exp(-pow(fx/wide,1.4))*smoothstep(10.02,9.80,b.z)*step(8.0,b.z);
+  float keys=step(fz+fx,.0001);
+  col+=leak*icy*wash*mix(.018+.95*col,.012+.62*col,keys);
+ }
  vec3 goodbye=texture(farewell,clamp(st,0.,1.)).rgb;
  lid+=screen*evening*goodbye*(1.-wakeNight)*(1.-smoothstep(.12,.4,closed));
+ lid+=screen*leak*icy*(.14+.30*smoothstep(.2,.6,closed))*(.75+.25*st.y);
  if(facing>0.){
    // Bead-blasted aluminum lid: warm lamp light at the back left, cool window light, a fine machined edge.
    vec2 lampAt=xy-vec2(-.98,.36);
@@ -737,6 +748,12 @@ void main(){
    if(bevel<99.&&abs(normal.z)<.95)col=mix(vec3(.31,.30,.29)*(.66+.29*normal.y),vec3(.060,.066,.082)+vec3(.26,.17,.095)*max(0.,-normal.x)+vec3(.030,.036,.052)*max(0.,-normal.z),smoothstep(.5,.95,closed)*evening);
  }
  col=mix(col,lid,1.-smoothstep(-min(.006,pixel),min(.006,pixel),rim));
+ if(baseT>0.&&leak>.001){
+  // The seam itself, along the front edge and round the two sides.
+  float seam=abs(max(8.87-b.z,abs(b.x+.69)-.755)),front=smoothstep(9.75,8.9,b.z);
+  float hot=smoothstep(.76,.93,closed)*leak*step(.0,rim)*front;
+  col+=hot*vec3(.72,.86,1.)*(exp(-pow(seam/.011,2.))*.95+exp(-seam/.05)*.26);
+ }
  // Integrate the lit sections of the camera ray between the lens and the hutch.
  float haze=0.;
  float farZ=mix(10.22,9.32,1.-smoothstep(-.79,-.51,p.y));
