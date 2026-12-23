@@ -1,1 +1,1 @@
-this is my personal portfolio - my story....ready to dive in?
+this is my personal portfolio - ready to dive in?
