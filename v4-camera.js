@@ -695,7 +695,7 @@ void main(){
  vec2 cd=abs(vec2(st.x-caret-.0075,st.y-.5))-vec2(.0058,.019);
  lid+=booting*vec3(1.,.752,.431)*(1.-smoothstep(-.0004,.0008,max(cd.x,cd.y)))*(.55+.45*step(0.,cos(clock*5.1)));
  lid=mix(lid,wall,screen*wake);
- lid=mix(lid,mix(wall,vec3(6.,9.,22.)/255.,.72),screen*wakeNight);
+ lid=mix(lid,mix(texture(farewell,vec2(sp.x,sp.y*.499+.501),-.6).rgb,vec3(6.,9.,22.)/255.,.34),screen*wakeNight);
  lid+=vec3(.44,.42,.38)*smoothstep(-.007,-.002,rim);
  lid+=vec3(.036,.033,.024)*sig((glass+.005)*378.);
  if(abs(xy.y+.481)<.009&&abs(xy.x)<.009)lid=vec3(.05,.082,.097);
@@ -719,7 +719,7 @@ void main(){
   float keys=step(fz+fx,.0001);
   col+=leak*icy*wash*mix(.018+.95*col,.012+.62*col,keys);
  }
- vec3 goodbye=texture(farewell,clamp(st,0.,1.)).rgb;
+ vec3 goodbye=texture(farewell,vec2(sp.x,sp.y*.499)).rgb;
  lid+=screen*evening*goodbye*(1.-wakeNight)*(1.-smoothstep(.12,.4,closed));
  lid+=screen*leak*icy*(.14+.30*smoothstep(.2,.6,closed))*(.75+.25*st.y);
  if(facing>0.){
@@ -937,6 +937,13 @@ function props(){
 }
 function mips(){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);for(let v of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,v,gl.TEXTURE_WRAP_S===v?gl.CLAMP_TO_EDGE:gl.CLAMP_TO_EDGE)}
 let wallpaper=null
+// The laptop shows the same relit photo as the desktop: midday on the way in, night on the way out.
+function screenPhoto(c,hour,top){
+ const lit=skyline.shot(hour)
+ if(lit){c.drawImage(lit,0,top);return}
+ const h=wallpaper.naturalHeight,w=h*1.49/.934
+ c.drawImage(wallpaper,(wallpaper.naturalWidth-w)/2,0,w,h,0,top,2560,1440)
+}
 function drawPortal(){
  if(prevBoot===1)return
  prevBoot=1
@@ -944,8 +951,7 @@ function drawPortal(){
  c.fillStyle='#030506';c.fillRect(0,0,2560,2880)
  if(wallpaper){
   // Full height of the photo, cropped to the laptop's own proportions.
-  const h=wallpaper.naturalHeight,w=h*1.49/.934
-  c.drawImage(wallpaper,(wallpaper.naturalWidth-w)/2,0,w,h,0,0,2560,1440)
+  screenPhoto(c,1,0)
  }else{
   const g=c.createLinearGradient(0,0,0,1440);g.addColorStop(0,'#6b6f9c');g.addColorStop(.45,'#b08fa6');g.addColorStop(1,'#1c2036')
   c.fillStyle=g;c.fillRect(0,0,2560,1440)
@@ -986,7 +992,9 @@ function goodnight(){
  c.textAlign='center';c.fillStyle='#f1ece2';c.font='84px Georgia';c.fillText('You can bet on me,',960,543)
  c.fillStyle='#ffcc93';c.font='italic 92px Georgia';c.fillText('I make stuff happen.',960,650)
  c.font='25px Menlo,monospace';c.fillStyle='#9da5b9';c.fillText('KRISH TADIGOTLA',960,806)
- upload(c.canvas,'farewell',6);mips()
+ const both=off(2560,2880);both.drawImage(c.canvas,0,0,2560,1440);both.fillStyle='#0b1024';both.fillRect(0,1440,2560,1440)
+ if(wallpaper)screenPhoto(both,3,1440)
+ upload(both.canvas,'farewell',6);mips()
 }
 function tick(now){
  requestAnimationFrame(tick)
