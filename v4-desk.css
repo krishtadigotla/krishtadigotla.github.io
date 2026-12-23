@@ -1,0 +1,39 @@
+#things,#note{position:fixed}
+#things{inset:0;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+#things.on{opacity:1;visibility:visible;transition:opacity .5s .3s}
+#things svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#things .shade{fill:#04060e;opacity:0;transition:opacity .3s}
+#things.dim .shade{opacity:.38}
+#things.dim.open .shade{opacity:.55}
+.trace path{fill:none;stroke:#ffd23f;stroke-linejoin:round}
+.trace .line{stroke-width:4.5;stroke-dasharray:1;stroke-dashoffset:1}
+.trace .halo{stroke-width:17;opacity:0}
+/* The outlines draw themselves in one after another, then breathe. */
+.on .trace .line{animation:draw 1s calc(.7s + var(--i)*.22s) cubic-bezier(.5,0,.2,1) forwards}
+.on .trace .halo{animation:breathe 3s calc(1.6s + var(--i)*.22s) ease-in-out infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes breathe{50%{opacity:.42}}
+.trace.on path{stroke:#fff1b8}
+#things .trace.on .halo{animation:none;opacity:.55}
+#things.dim .trace:not(.on){opacity:.35}
+#things button{position:absolute;left:0;top:0;padding:4px 11px 5px;border:1px solid #ffd23f8c;border-radius:20px;background:#0a0e1ce6;color:#fff;font:600 12.5px/1.35 Inter,system-ui,sans-serif;white-space:nowrap;pointer-events:none;opacity:0;outline:none}
+#things.on button{animation:tag .5s calc(1.1s + var(--i)*.22s) ease-out forwards}
+@keyframes tag{to{opacity:1}}
+#things button.on{background:#ffd23f;color:#14182a;border-color:#ffd23f}
+#things button:focus-visible{box-shadow:0 0 0 3px #fff}
+#note{z-index:11;width:min(370px,calc(100vw - 32px));padding:20px 22px;border-radius:18px;background:#0d1220f2;border:1px solid var(--line);box-shadow:0 22px 60px #0009;opacity:0;translate:0 10px;transition:opacity .28s,translate .38s cubic-bezier(.2,.8,.2,1)}
+#note.in{opacity:1;translate:0}
+#note b{display:block;font:500 21px/1.2 Georgia,serif;color:#fff;padding-right:22px}
+#note p{margin:.55em 0 0;font-size:15px;line-height:1.5;color:#dfe3ec}
+#note>button{position:absolute;right:10px;top:8px;width:32px;height:32px;border:0;border-radius:50%;background:#0d1220c0;color:#fff;font-size:21px;line-height:1;cursor:pointer;z-index:1}
+#note .reel{position:relative;margin:-8px -10px 15px}
+#note .pics{display:flex;height:190px;overflow-x:auto;overscroll-behavior:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:10px;cursor:pointer}
+#note .pics::-webkit-scrollbar{display:none}
+#note .pics img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;background:#e6e0d6;scroll-snap-align:start;display:block}
+#note .pics img:nth-child(2){object-fit:cover}
+#note .reel button{position:absolute;top:50%;translate:0 -50%;width:34px;height:34px;padding:0 0 3px;border:0;border-radius:50%;background:#0d1220d0;color:#fff;font-size:23px;line-height:1;cursor:pointer}
+#note .prev{left:8px}#note .next{right:8px}
+#note .reel span{position:absolute;left:10px;bottom:8px;padding:2px 9px;border-radius:12px;background:#0d1220d0;color:#fff;font:600 12px/1.5 Inter,system-ui,sans-serif}
+@media(max-width:759px){#note{left:16px!important;right:16px;width:auto;top:auto!important;bottom:76px}.prompt .wide{display:none}.trace .line{stroke-width:3.5}.trace .halo{stroke-width:12}#things button{font-size:11px;padding:3px 9px 4px}}
+@media(max-height:700px) and (min-width:760px){#note p{font-size:14px;line-height:1.45}#note .pics{height:150px}}
+@media(prefers-reduced-motion:reduce){#things .trace .line{animation:none;stroke-dashoffset:0}#things .trace .halo{animation:none;opacity:.3}#things.on button{animation:none;opacity:1}#note{transition:none}}

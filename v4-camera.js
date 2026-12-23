@@ -339,6 +339,26 @@ float fold(float x){
  float u=abs(2.*x-1.);
  return .028+.039*sig((u-.17)*3.1)+.012*(1.-u)-.020*sig(u*33.)+.014*sig((u-.97)*17.);
 }
+// Photo prints from the CITA event, lying on the desk by day.
+vec3 onePrint(vec3 b,vec3 col,vec2 at,float turn,vec2 half2,float cell,float px){
+ float cs=cos(turn),sn=sin(turn);vec2 q=mat2(cs,-sn,sn,cs)*(b.xz-at);
+ float d=sd(q,half2,.006),drop=sd(q-vec2(.022,-.022),half2,.02);
+ col*=mix(1.,.40+.60*smoothstep(-.02,.075,drop),smoothstep(-.004,.0,d));
+ vec2 st=vec2(.5+q.x/(2.*half2.x),.5-q.y/(2.*half2.y));
+ vec2 rim2=(half2-.028)/half2,in2=(st-.5)/rim2+.5;
+ vec3 paper=vec3(.93,.925,.905);
+ vec2 cl2=clamp(in2,.004,.996);
+ vec3 shot=textureLod(farewell,vec2((cell+cl2.x)/3.,(2880.+cl2.y*1200.)/4080.),px).rgb;
+ vec2 e=abs(in2-.5)-.5;paper=mix(paper,shot,step(max(e.x,e.y),0.));
+ vec3 light=vec3(.60,.63,.67)+.42*vec3(1.,.80,.52)*sun(b)+.05*sig((q.x+q.y)*3.);
+ light*=.90+.10*smoothstep(0.,.03,-d);
+ return mix(col,paper*light,1.-smoothstep(-.003,.001,d));
+}
+vec3 prints(vec3 b,vec3 col,float px){
+ col=onePrint(b,col,vec2(-2.46,9.03),.16,vec2(.262,.350),1.,px);
+ col=onePrint(b,col,vec2(-1.87,8.92),-.10,vec2(.262,.350),0.,px);
+ return onePrint(b,col,vec2(-2.17,8.48),.05,vec2(.372,.286),2.,px);
+}
 vec3 book(vec3 o,vec3 r,vec3 b,vec3 col){
  vec2 st=paperUV(b);
  float d=sd(st-.5,vec2(.512,.516),.029);
@@ -640,6 +660,7 @@ void main(){
   surface*=.65+.35*smoothstep(.0,.4,sd(b.xz-vec2(-1.87,10.02),vec2(.42,.34),.06));
   surface+=vec3(.053,.062,.074)*sig((b.x+1.85-.23*(9.6-b.z))*4.5)*sig((b.z-9.45)*2.2);
   col=mix(col,surface,tabletop);
+  if(evening<.5&&b.x<-1.5&&b.z<9.6)col=mix(col,prints(b,col,max(0.,log2(1140./res.x*length(E-b))-.6)),tabletop);
   col=book(E,ray,b,col);
  }
  if(baseT>0.&&l.x>1.15&&l.y>.62&&E.z<8.25)col=accessories(E,ray,b,col);
@@ -695,7 +716,7 @@ void main(){
  vec2 cd=abs(vec2(st.x-caret-.0075,st.y-.5))-vec2(.0058,.019);
  lid+=booting*vec3(1.,.752,.431)*(1.-smoothstep(-.0004,.0008,max(cd.x,cd.y)))*(.55+.45*step(0.,cos(clock*5.1)));
  lid=mix(lid,wall,screen*wake);
- lid=mix(lid,mix(texture(farewell,vec2(sp.x,sp.y*.499+.501),-.6).rgb,vec3(6.,9.,22.)/255.,.34),screen*wakeNight);
+ lid=mix(lid,mix(texture(farewell,vec2(sp.x,(1440.+clamp(sp.y,.003,.997)*1440.)/4080.),-.6).rgb,vec3(6.,9.,22.)/255.,.34),screen*wakeNight);
  lid+=vec3(.44,.42,.38)*smoothstep(-.007,-.002,rim);
  lid+=vec3(.036,.033,.024)*sig((glass+.005)*378.);
  if(abs(xy.y+.481)<.009&&abs(xy.x)<.009)lid=vec3(.05,.082,.097);
@@ -719,7 +740,7 @@ void main(){
   float keys=step(fz+fx,.0001);
   col+=leak*icy*wash*mix(.018+.95*col,.012+.62*col,keys);
  }
- vec3 goodbye=texture(farewell,vec2(sp.x,sp.y*.499)).rgb;
+ vec3 goodbye=texture(farewell,vec2(sp.x,clamp(sp.y,.003,.997)*1440./4080.)).rgb;
  lid+=screen*evening*goodbye*(1.-wakeNight)*(1.-smoothstep(.12,.4,closed));
  lid+=screen*leak*icy*(.14+.30*smoothstep(.2,.6,closed))*(.75+.25*st.y);
  if(facing>0.){
@@ -863,6 +884,7 @@ function draw(now=performance.now(),final=false){
  let t=norm([a[3]-ex-x*(.024+.396*smooth(pos/.34))*b,a[4]-ey-y*(.03+.35*smooth(pos/.38))*b,a[5]-ez]),u=norm(cross([0,1,0],t)),v=cross(t,u)
  const r=.0016*(1-Math.min(1,Math.max(0,(pos-.38)/.32)))
  u=u.map((q,j)=>Math.cos(r)*q+Math.sin(r)*v[j]);v=cross(t,u)
+ cam={u,v,t,e:[ex,ey,ez],f:a[6]/640}
  const room=pos<.79; if(room)sort(t);const rerender=(pos!==prevPos||x!==prevX||y!==prevY||currentW!==prevW);prevPos=pos;prevX=x;prevY=y;prevW=currentW
  for(let obj of [cloud,post]){
  if(obj===cloud&&!rerender)continue;gl.useProgram(obj.p)
@@ -986,14 +1008,16 @@ function dustPass(u,v,t,ex,ey,ez,f,now){
 
 const duskU=gl.getUniformLocation(post.p,'evening'),lidU=gl.getUniformLocation(post.p,'closed')
 let dusk=0,shut=0,renderW=1920,previous=0,still=0
+let photos=[]
 function goodnight(){
  const c=off(1920,1200)
  c.fillStyle='#080c12';c.fillRect(0,0,1920,1200)
  c.textAlign='center';c.fillStyle='#f1ece2';c.font='84px Georgia';c.fillText('You can bet on me,',960,543)
  c.fillStyle='#ffcc93';c.font='italic 92px Georgia';c.fillText('I make stuff happen.',960,650)
  c.font='25px Menlo,monospace';c.fillStyle='#9da5b9';c.fillText('KRISH TADIGOTLA',960,806)
- const both=off(2560,2880);both.drawImage(c.canvas,0,0,2560,1440);both.fillStyle='#0b1024';both.fillRect(0,1440,2560,1440)
+ const both=off(2560,4080);both.drawImage(c.canvas,0,0,2560,1440);both.fillStyle='#0b1024';both.fillRect(0,1440,2560,1440)
  if(wallpaper)screenPhoto(both,3,1440)
+ photos.forEach((im,i)=>both.drawImage(im,i*2560/3,2880,2560/3,1200))
  upload(both.canvas,'farewell',6);mips()
 }
 function tick(now){
@@ -1016,21 +1040,34 @@ function tick(now){
  renderW=now-still<320?Math.min(full,innerWidth<700?1280:1920):full
  previous=now
  draw(now)
+ window.desk?.place(project,pos<.03&&dusk<.5&&!state.dusk)
+}
+let cam=null
+// World point to a fraction of the canvas, and back again at a chosen depth.
+function project(p){
+ const c=p.map((q,i)=>q-cam.e[i]),dot=w=>c[0]*w[0]+c[1]*w[1]+c[2]*w[2],z=dot(cam.t)
+ return [.5+dot(cam.u)/z*cam.f,.5+dot(cam.v)/z*cam.f*16/9]
+}
+project.back=(fx,fy,z)=>{
+ const a=(fx-.5)/cam.f,b=(fy-.5)/cam.f*9/16,r=cam.t.map((q,i)=>q+a*cam.u[i]+b*cam.v[i]),k=(z-cam.e[2])/r[2]
+ return r.map((q,i)=>cam.e[i]+q*k)
 }
 canvas.onpointerdown=e=>{
  if(e.button!==0||pos>.795||!ready)return
  window.interrupt()
- drag={a:e.clientX,b:e.clientY,x,y}
+ drag={a:e.clientX,b:e.clientY,x,y,moved:0}
  canvas.setPointerCapture(e.pointerId)
 }
 canvas.onpointermove=e=>{
- if(!drag)return
+ if(!drag){canvas.style.cursor=e.pointerType!=='touch'&&window.desk?.hover(e.clientX,e.clientY)?'pointer':'';return}
+ drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.a,e.clientY-drag.b))
  let a=(e.clientX-drag.a)/Math.min(canvas.clientWidth,innerWidth),b=(e.clientY-drag.b)/canvas.clientHeight
  // Feather the extremes of each axis before the photographed edges run out.
  dx=.73*Math.tanh((drag.x-2.15*a)/.73)
  dy=.39*Math.tanh((drag.y-1.49*b)/.39)
 }
-canvas.onpointerup=canvas.onpointercancel=()=>{drag=null}
+canvas.onpointerup=e=>{if(drag&&drag.moved<7)window.desk?.tap(e.clientX,e.clientY);drag=null}
+canvas.onpointercancel=()=>{drag=null}
 canvas.ondblclick=()=>{dx=dy=0}
 
 async function init(){
@@ -1048,6 +1085,7 @@ async function init(){
  gl.useProgram(post.p)
  await Promise.all([loadImage('room/room.webp','room',15),loadImage('room/detail.webp','macroPhoto',12),loadImage('room/fittings.webp','lampPhoto',13),loadImage('room/new.webp','daylight',10),loadImage('room/left.webp','west',7),loadImage('room/right.webp','east',8),loadImage('room/art.webp','drawing',9),loadImage('room/hutch.webp','hutch',2),loadImage('room/sky.webp','sky',6),loadImage('room/gear.webp','gear',3),loadImage('room/cabinet.webp','cabinet',4),document.fonts.load('40px Caveat')])
  wallpaper=await window.sf
+ photos=await Promise.all(['tree','green','table'].map(async n=>{const im=new Image();im.src=URL.createObjectURL(await steady('cita/'+n+'.webp'));await im.decode();return im}))
  props();drawPortal();goodnight()
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(gl.getUniformLocation(post.p,'scene'),0)
  ready=window.roomReady=true;canvas.classList.add("ready");hint.hidden=true;requestAnimationFrame(tick)
